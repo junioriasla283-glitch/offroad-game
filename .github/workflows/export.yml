@@ -23,7 +23,7 @@ jobs:
       - name: Import resources and configure Android SDK
         run: |
           godot --headless --verbose --editor --quit || true
-          CFG="$HOME/.config/godot/editor_settings-4.tres"
+          CFG=$(ls "$HOME/.config/godot/editor_settings-"*.tres | head -n 1)
           JAVA_DIR="$(dirname "$(dirname "$(readlink -f "$(which javac)")")")"
           sed -i '/^export\/android\/java_sdk_path/d; /^export\/android\/debug_keystore/d' "$CFG"
           printf 'export/android/java_sdk_path = "%s"\nexport/android/debug_keystore = "%s/.android/debug.keystore"\nexport/android/debug_keystore_user = "androiddebugkey"\nexport/android/debug_keystore_pass = "android"\n' "$JAVA_DIR" "$HOME" >> "$CFG"
