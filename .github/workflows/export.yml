@@ -10,25 +10,18 @@ jobs:
       image: barichello/godot-ci:4.3
     steps:
       - uses: actions/checkout@v4
-      - name: Unpack and setup Godot templates
+      - name: Unpack project
         run: |
           unzip -o MountainOffroadMVP_Godot4.zip
           cp -r MountainOffroadMVP/. .
           rm -rf MountainOffroadMVP
-          mkdir -p build ~/.local/share/godot ~/.android ~/.config
-          ln -sfn /root/.local/share/godot/export_templates ~/.local/share/godot/export_templates
-          if [ ! -f ~/.android/debug.keystore ]; then
-            keytool -keyalg RSA -genkeypair -alias androiddebugkey -keypass android -keystore ~/.android/debug.keystore -storepass android -dname "CN=Android Debug,O=Android,C=US" -validity 9999
-          fi
-      - name: Import resources and configure Android SDK
+          mkdir -p build
+      - name: Import and Export Android APK
+        env:
+          HOME: /root
         run: |
           godot --headless --verbose --editor --quit || true
-          CFG=$(ls "$HOME/.config/godot/editor_settings-"*.tres | head -n 1)
-          JAVA_DIR="${JAVA_HOME:-$(dirname "$(dirname "$(readlink -f "$(which keytool)")")")}"
-          sed -i '/^export\/android\/java_sdk_path/d; /^export\/android\/debug_keystore/d' "$CFG"
-          printf 'export/android/java_sdk_path = "%s"\nexport/android/debug_keystore = "%s/.android/debug.keystore"\nexport/android/debug_keystore_user = "androiddebugkey"\nexport/android/debug_keystore_pass = "android"\n' "$JAVA_DIR" "$HOME" >> "$CFG"
-      - name: Export Android APK
-        run: godot --headless --verbose --export-debug "Android" build/MountainOffroadMVP.apk
+          godot --headless --verbose --export-debug "Android" build/MountainOffroadMVP.apk
       - uses: actions/upload-artifact@v4
         with:
           name: MountainOffroadMVP-APK
