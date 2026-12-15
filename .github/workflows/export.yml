@@ -15,6 +15,7 @@ jobs:
           unzip -o MountainOffroadMVP_Godot4.zip
           cp -r MountainOffroadMVP/. .
           rm -rf MountainOffroadMVP
+          echo 'textures/vram_compression/import_etc2_astc=true' >> project.godot
           mkdir -p build
       - name: Import and Export Android APK
         env:
