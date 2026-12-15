@@ -1,0 +1,22 @@
+name: Build Android APK
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+jobs:
+  export-android:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 -c "import zipfile; zipfile.ZipFile('MountainOffroadMVP_Godot4.zip').extractall('.')"
+          cp -r MountainOffroadMVP/. .
+          mkdir -p build
+      - run: godot --headless --import || true
+      - run: godot --headless --verbose --export-debug "Android" build/MountainOffroadMVP.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MountainOffroadMVP-APK
+          path: build/MountainOffroadMVP.apk
